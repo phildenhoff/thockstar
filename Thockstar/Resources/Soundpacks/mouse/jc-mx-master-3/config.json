@@ -1,0 +1,124 @@
+{
+  "id": "jc-mx-master-3",
+  "name": "MX Master 3 (Multi-Sample)",
+  "author": "Josh W. Comeau (MIT)",
+  "description": "Logitech MX Master 3 tactile mouse clicks (MIT, Josh W. Comeau).",
+  "config_version": "2",
+  "definition_method": "single",
+  "audio_file": "mx-master-3.mp3",
+  "tags": [
+    "multi-sample",
+    "mit",
+    "tactile"
+  ],
+  "definitions": {
+    "MouseLeft": {
+      "timing": [
+        [
+          1000.0,
+          1190.0
+        ],
+        [
+          1200.0,
+          1550.0
+        ]
+      ],
+      "variations": [
+        [
+          [
+            1000.0,
+            1190.0
+          ],
+          [
+            1200.0,
+            1550.0
+          ]
+        ],
+        [
+          [
+            2000.0,
+            2190.0
+          ],
+          [
+            2200.0,
+            2550.0
+          ]
+        ],
+        [
+          [
+            3000.0,
+            3190.0
+          ],
+          [
+            3200.0,
+            3550.0
+          ]
+        ],
+        [
+          [
+            4000.0,
+            4190.0
+          ],
+          [
+            4200.0,
+            4550.0
+          ]
+        ]
+      ]
+    },
+    "MouseRight": {
+      "timing": [
+        [
+          2000.0,
+          2190.0
+        ],
+        [
+          2200.0,
+          2550.0
+        ]
+      ],
+      "variations": [
+        [
+          [
+            1000.0,
+            1190.0
+          ],
+          [
+            1200.0,
+            1550.0
+          ]
+        ],
+        [
+          [
+            2000.0,
+            2190.0
+          ],
+          [
+            2200.0,
+            2550.0
+          ]
+        ],
+        [
+          [
+            3000.0,
+            3190.0
+          ],
+          [
+            3200.0,
+            3550.0
+          ]
+        ],
+        [
+          [
+            4000.0,
+            4190.0
+          ],
+          [
+            4200.0,
+            4550.0
+          ]
+        ]
+      ]
+    }
+  }
+}

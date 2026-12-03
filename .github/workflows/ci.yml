@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust aarch64 target
+        run: rustup target add aarch64-apple-darwin
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/thockstar-core
+
+      - name: Run Rust unit tests
+        run: cargo test --release --manifest-path rust/thockstar-core/Cargo.toml
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Apple Silicon (arm64) app (unsigned)
+        env:
+          CI: "true"
+        run: |
+          xcodebuild \
+            -project Thockstar.xcodeproj \
+            -scheme Thockstar \
+            -configuration Release \
+            -derivedDataPath build \
+            ARCHS="arm64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build

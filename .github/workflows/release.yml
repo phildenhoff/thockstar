@@ -1,0 +1,231 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump type"
+        required: true
+        default: "custom"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - custom
+      custom_version:
+        description: "Custom semver (when bump=custom, e.g. 0.1.0)"
+        required: false
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.calc.outputs.version }}
+      build_number: ${{ steps.calc.outputs.build_number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Compute release version
+        id: calc
+        run: |
+          CURRENT="$(tr -d '[:space:]' < VERSION)"
+          BUMP="${{ inputs.bump }}"
+          CUSTOM="${{ inputs.custom_version }}"
+
+          if [[ "$BUMP" == "custom" ]]; then
+            NEXT="$CUSTOM"
+          else
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+            case "$BUMP" in
+              patch) PATCH=$((PATCH + 1)) ;;
+              minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+              major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            esac
+            NEXT="${MAJOR}.${MINOR}.${PATCH}"
+          fi
+
+          if [[ ! "$NEXT" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid semver: $NEXT" >&2
+            exit 1
+          fi
+
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "build_number=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Releasing Thockstar v$NEXT (build $GITHUB_RUN_NUMBER)"
+
+  build-and-release:
+    needs: version
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
+      CI: "true"
+      THOCKSTAR_PORTABLE: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust aarch64 target
+        run: rustup target add aarch64-apple-darwin
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/thockstar-core
+
+      - name: Apply release version to VERSION, Info.plist, and Cargo.toml
+        run: |
+          printf "%s\n" "$VERSION" > VERSION
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" Thockstar/Resources/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" Thockstar/Resources/Info.plist
+          python3 -c '
+          import pathlib, re, os
+          p = pathlib.Path("rust/thockstar-core/Cargo.toml")
+          txt = p.read_text()
+          txt = re.sub(r"(?m)^version\s*=\s*\"[^\"]+\"", f"version = \"{os.environ[\"VERSION\"]}\"", txt, count=1)
+          p.write_text(txt)
+          '
+
+      - name: Run Rust unit tests
+        run: cargo test --release --manifest-path rust/thockstar-core/Cargo.toml
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Import Developer ID certificate into temporary keychain
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+
+          echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/cert.p12" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+      - name: Prepare App Store Connect API key for notarization
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          KEY_PATH="$RUNNER_TEMP/apple_api_key.p8"
+          echo "API_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+          if printf "%s" "$APPLE_API_KEY" | grep -q "BEGIN PRIVATE KEY"; then
+            printf "%s\n" "$APPLE_API_KEY" > "$KEY_PATH"
+          else
+            printf "%s" "$APPLE_API_KEY" | base64 --decode > "$KEY_PATH"
+          fi
+          chmod 600 "$KEY_PATH"
+
+      - name: Build and Developer-ID sign Thockstar.app (arm64)
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          xcodebuild \
+            -project Thockstar.xcodeproj \
+            -scheme Thockstar \
+            -configuration Release \
+            -derivedDataPath build \
+            ARCHS="arm64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="$APPLE_SIGNING_IDENTITY" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            OTHER_CODE_SIGN_FLAGS="--timestamp --options=runtime" \
+            build
+
+          APP_PATH="build/Build/Products/Release/Thockstar.app"
+          codesign --force --deep --options runtime --timestamp \
+            --entitlements Thockstar/Resources/Thockstar.entitlements \
+            --sign "$APPLE_SIGNING_IDENTITY" \
+            "$APP_PATH"
+
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          lipo -info "$APP_PATH/Contents/MacOS/Thockstar"
+
+      - name: Notarize and staple Thockstar.app + build signed & notarized DMG
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          APP_PATH="build/Build/Products/Release/Thockstar.app"
+          mkdir -p dist
+
+          # 1. Notarize & staple .app
+          ditto -c -k --keepParent "$APP_PATH" "$RUNNER_TEMP/Thockstar-notarize.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/Thockstar-notarize.zip" \
+            --key "$API_KEY_PATH" \
+            --key-id "$APPLE_API_KEY_ID" \
+            --issuer "$APPLE_API_ISSUER" \
+            --wait
+
+          xcrun stapler staple "$APP_PATH"
+          xcrun stapler validate "$APP_PATH"
+          spctl --assess --type execute --verbose=4 "$APP_PATH"
+
+          # 2. Package stapled .app into release .zip
+          ZIP_NAME="Thockstar-${VERSION}-arm64.zip"
+          ditto -c -k --keepParent "$APP_PATH" "dist/${ZIP_NAME}"
+
+          # 3. Build, sign, notarize, and staple .dmg
+          DMG_STAGING="$RUNNER_TEMP/dmg-staging"
+          rm -rf "$DMG_STAGING"
+          mkdir -p "$DMG_STAGING"
+          cp -R "$APP_PATH" "$DMG_STAGING/Thockstar.app"
+          ln -s /Applications "$DMG_STAGING/Applications"
+
+          DMG_NAME="Thockstar-${VERSION}-arm64.dmg"
+          hdiutil create -volname "Thockstar" -srcfolder "$DMG_STAGING" -ov -format UDZO "dist/${DMG_NAME}"
+
+          codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "dist/${DMG_NAME}"
+          xcrun notarytool submit "dist/${DMG_NAME}" \
+            --key "$API_KEY_PATH" \
+            --key-id "$APPLE_API_KEY_ID" \
+            --issuer "$APPLE_API_ISSUER" \
+            --wait
+
+          xcrun stapler staple "dist/${DMG_NAME}"
+          xcrun stapler validate "dist/${DMG_NAME}"
+          spctl --assess --type open --context context:primary-signature --verbose=4 "dist/${DMG_NAME}"
+
+          # 4. Generate SHA256SUMS.txt
+          (cd dist && shasum -a 256 "${DMG_NAME}" "${ZIP_NAME}" > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "Thockstar ${TAG}" \
+              --generate-notes
+          fi
+
+      - name: Clean up signing materials
+        if: always()
+        run: |
+          if [[ -n "${KEYCHAIN_PATH:-}" ]]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
+          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/apple_api_key.p8" "$RUNNER_TEMP/Thockstar-notarize.zip"

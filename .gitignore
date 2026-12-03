@@ -1,0 +1,11 @@
+build/
+DerivedData/
+*.xcodeproj/
+rust/*/target/
+Local.xcconfig
+*.dmg
+*.zip
+*.p12
+*.p8
+*.cer
+.DS_Store
