@@ -119,6 +119,12 @@ final class AppState: ObservableObject {
             reloadActivePacks()
         }
     }
+    @Published var autoSplitReleases: Bool {
+        didSet {
+            UserDefaults.standard.set(autoSplitReleases, forKey: "thockstar.autoSplitReleases")
+            reloadActivePacks()
+        }
+    }
     @Published var mixerKernel: MixerKernelOption {
         didSet {
             bridge.setMixerKernel(mixerKernel)
@@ -176,6 +182,7 @@ final class AppState: ObservableObject {
         let initPan = ud.object(forKey: "thockstar.spatialPan") as? Double ?? 0.28
         let initBoard = ud.object(forKey: "thockstar.boardAcoustics") as? Double ?? 0.70
         let initTrim = ud.object(forKey: "thockstar.trimSilence") as? Bool ?? true
+        let initSplit = ud.object(forKey: "thockstar.autoSplitReleases") as? Bool ?? true
         let initKernel = MixerKernelOption(rawValue: ud.integer(forKey: "thockstar.mixerKernel")) ?? .asm
         let initBuf = UInt32(ud.object(forKey: "thockstar.bufferFrames") as? Int ?? 128)
         let initAutoSleep = ud.object(forKey: "thockstar.autoSleep") as? Bool ?? true
@@ -198,6 +205,7 @@ final class AppState: ObservableObject {
         self.spatialPan = initPan
         self.boardAcoustics = initBoard
         self.trimLeadingSilence = initTrim
+        self.autoSplitReleases = initSplit
         self.mixerKernel = initKernel
         self.preferredBufferFrames = initBuf
         self.autoSleepEnabled = initAutoSleep
@@ -279,12 +287,13 @@ final class AppState: ObservableObject {
         UserDefaults.standard.set(id, forKey: "thockstar.selectedKbPack")
         guard let pack = keyboardPacks.first(where: { $0.id == id }) else { return }
         let trim = trimLeadingSilence
+        let split = autoSplitReleases
         let bridge = self.bridge
         packLoadQueue.async { [weak self] in
             let info: ThockstarPackInfo
             var failedName: String? = nil
             if let path = pack.directoryPath {
-                if let loaded = bridge.loadKeyboardPack(directory: URL(fileURLWithPath: path), trimSilence: trim) {
+                if let loaded = bridge.loadKeyboardPack(directory: URL(fileURLWithPath: path), trimSilence: trim, autoSplitRelease: split) {
                     info = loaded
                 } else {
                     failedName = pack.name

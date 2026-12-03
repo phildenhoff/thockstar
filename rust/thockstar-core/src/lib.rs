@@ -92,6 +92,7 @@ pub unsafe extern "C" fn thockstar_load_keyboard_pack(
     engine: *mut ThockstarEngine,
     pack_dir_utf8: *const c_char,
     trim_silence: bool,
+    auto_split_release: bool,
     out_info: *mut PackInfo,
 ) -> bool {
     let Some(eng) = engine.as_ref() else {
@@ -103,7 +104,7 @@ pub unsafe extern "C" fn thockstar_load_keyboard_pack(
     let Ok(path_str) = CStr::from_ptr(pack_dir_utf8).to_str() else {
         return false;
     };
-    match eng.load_keyboard_pack(Path::new(path_str), trim_silence) {
+    match eng.load_keyboard_pack(Path::new(path_str), trim_silence, auto_split_release) {
         Ok(info) => {
             if !out_info.is_null() {
                 *out_info = info;
@@ -383,5 +384,29 @@ mod tests {
             assert!(info.slice_count >= 4);
             assert_eq!(info.has_release_sounds, 1);
         }
+    }
+
+    #[test]
+    fn auto_split_detects_double_transient_and_skips_single() {
+        use crate::soundpack::detect_release_split_frame;
+        let sr = 48_000.0;
+        let n = (sr * 0.180) as usize; // 180 ms
+        let mut double_sig = vec![0.0f32; n];
+        let mut single_sig = vec![0.0f32; n];
+        for i in 0..n {
+            let t = i as f64 / sr;
+            // Press transient at 4 ms
+            let d1 = (-((t - 0.004).max(0.0)) * 180.0).exp() * if t >= 0.004 { 1.0 } else { 0.0 };
+            // Release transient at 85 ms
+            let d2 = (-((t - 0.085).max(0.0)) * 220.0).exp() * if t >= 0.085 { 0.45 } else { 0.0 };
+            let carrier = (2.0 * std::f64::consts::PI * 900.0 * t).sin();
+            single_sig[i] = (carrier * d1) as f32;
+            double_sig[i] = (carrier * (d1 + d2)) as f32;
+        }
+        assert!(detect_release_split_frame(&single_sig, &single_sig, sr).is_none());
+        let split = detect_release_split_frame(&double_sig, &double_sig, sr)
+            .expect("expected valley split on double-transient slice");
+        let split_ms = (split as f64 / sr) * 1000.0;
+        assert!(split_ms > 35.0 && split_ms < 85.0, "unexpected split at {split_ms:.1} ms");
     }
 }

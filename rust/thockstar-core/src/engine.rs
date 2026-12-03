@@ -329,11 +329,17 @@ impl ThockstarEngine {
         }
     }
 
-    pub fn load_keyboard_pack(&self, dir: &Path, trim_silence: bool) -> Result<PackInfo, String> {
+    pub fn load_keyboard_pack(
+        &self,
+        dir: &Path,
+        trim_silence: bool,
+        auto_split_release: bool,
+    ) -> Result<PackInfo, String> {
         let bank = Arc::new(SampleBank::load_from_dir(
             dir,
             self.sample_rate(),
             trim_silence,
+            auto_split_release,
             false,
         )?);
         let info = bank_to_info(&bank);
@@ -349,6 +355,7 @@ impl ThockstarEngine {
             dir,
             self.sample_rate(),
             trim_silence,
+            false,
             true,
         )?);
         let info = bank_to_info(&bank);

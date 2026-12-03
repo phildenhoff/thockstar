@@ -134,7 +134,7 @@ fn main() {
         let res = if is_mouse {
             eng.load_mouse_pack(&p, true)
         } else {
-            eng.load_keyboard_pack(&p, true)
+            eng.load_keyboard_pack(&p, true, true)
         };
         let ms = monotonic_ns().saturating_sub(t0) as f64 / 1e6;
         match res {

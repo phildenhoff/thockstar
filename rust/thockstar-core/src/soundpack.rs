@@ -124,6 +124,7 @@ impl SampleBank {
         dir: &Path,
         target_sample_rate: f64,
         trim_silence: bool,
+        auto_split_release: bool,
         is_mouse: bool,
     ) -> Result<Self, String> {
         let config_path = dir.join("config.json");
@@ -135,10 +136,69 @@ impl SampleBank {
         let is_v2 = root.get("config_version").and_then(|v| v.as_str()) == Some("2")
             || root.get("definitions").is_some();
 
-        if is_v2 {
-            Self::load_v2(dir, &root, target_sample_rate, trim_silence, is_mouse)
+        let mut bank = if is_v2 {
+            Self::load_v2(dir, &root, target_sample_rate, trim_silence, is_mouse)?
         } else {
-            Self::load_v1(dir, &root, target_sample_rate, trim_silence, is_mouse)
+            Self::load_v1(dir, &root, target_sample_rate, trim_silence, is_mouse)?
+        };
+
+        if !is_mouse && auto_split_release && !bank.has_release_sounds {
+            bank.auto_split_combined_slices(target_sample_rate);
+        }
+
+        Ok(bank)
+    }
+
+    /// Detects combined press+release recordings (common in single-slice Mechvibes packs)
+    /// using a 4 ms RMS energy envelope valley detector and splits them into separate
+    /// `keyDown` and `keyUp` slices with zero runtime CPU cost.
+    pub fn auto_split_combined_slices(&mut self, sr: f64) {
+        let orig_len = self.slices.len();
+        let mut split_up_map = vec![u16::MAX; orig_len];
+
+        for i in 0..orig_len {
+            let slice = &self.slices[i];
+            let l = &slice.left[..slice.valid_frames];
+            let r = if slice.is_mono {
+                l
+            } else {
+                &slice.right[..slice.valid_frames]
+            };
+
+            if let Some(split_frame) = detect_release_split_frame(l, r, sr) {
+                let down_l = l[..split_frame].to_vec();
+                let down_r = r[..split_frame].to_vec();
+                let (up_l, up_r) = extract_and_trim(&l[split_frame..], &r[split_frame..], sr, true);
+
+                if up_l.len() >= 32 {
+                    self.slices[i] = SampleSlice::from_planar(down_l, down_r);
+                    let up_idx = self.slices.len() as u16;
+                    self.slices.push(SampleSlice::from_planar(up_l, up_r));
+                    split_up_map[i] = up_idx;
+                }
+            }
+        }
+
+        let mut any_split = false;
+        for code in 0..128usize {
+            let d = self.key_slots[code].down_idx as usize;
+            if d < orig_len && split_up_map[d] != u16::MAX {
+                let up_idx = split_up_map[d];
+                self.key_slots[code].up_idx = up_idx;
+                push_unique(&mut self.all_up_pool, up_idx);
+                if code != 0x31 {
+                    // Keep Spacebar's release exclusive to Spacebar
+                    push_unique(&mut self.alpha_up_pool, up_idx);
+                }
+                any_split = true;
+            }
+        }
+
+        if any_split {
+            if self.alpha_up_pool.is_empty() {
+                self.alpha_up_pool = self.all_up_pool.clone();
+            }
+            self.compute_stats();
         }
     }
 
@@ -877,6 +937,93 @@ fn extract_and_trim(l: &[f32], r: &[f32], sr: f64, trim_silence: bool) -> (Vec<f
         end_idx = l.len();
     }
     (l[start..end_idx].to_vec(), r[start..end_idx].to_vec())
+}
+
+/// Scans a single keystroke slice's 4 ms RMS energy envelope for a distinct quiet valley
+/// followed by a second (key-up) transient peak. Returns the frame index of the valley if found.
+pub fn detect_release_split_frame(l: &[f32], r: &[f32], sr: f64) -> Option<usize> {
+    let n = l.len().min(r.len());
+    // Must be at least 75 ms long to contain both press and release
+    if n < (sr * 0.075) as usize {
+        return None;
+    }
+
+    let win = ((sr * 0.004) as usize).max(16); // 4 ms RMS buckets
+    let num_bins = n / win;
+    if num_bins < 18 {
+        return None;
+    }
+
+    let mut env = Vec::with_capacity(num_bins);
+    for b in 0..num_bins {
+        let start = b * win;
+        let mut sum_sq = 0.0f32;
+        for i in start..start + win {
+            let m = 0.5 * (l[i] + r[i]);
+            sum_sq += m * m;
+        }
+        env.push((sum_sq / win as f32).sqrt());
+    }
+
+    // 1. Find primary press transient peak in first 36 ms
+    let peak1_end = ((0.036 * sr) as usize / win).clamp(3, num_bins - 1);
+    let mut peak1_bin = 0usize;
+    let mut peak1_val = 0.0f32;
+    for (b, &v) in env.iter().enumerate().take(peak1_end) {
+        if v > peak1_val {
+            peak1_val = v;
+            peak1_bin = b;
+        }
+    }
+    if peak1_val < 0.01 {
+        return None;
+    }
+
+    // 2. Search for secondary (release) peak at least 36 ms after press peak
+    let search_start = peak1_bin + ((0.036 * sr) as usize / win).max(8);
+    let search_end = num_bins.saturating_sub(2);
+    if search_start >= search_end {
+        return None;
+    }
+
+    let mut peak2_bin = search_start;
+    let mut peak2_val = 0.0f32;
+    for b in search_start..search_end {
+        if env[b] > peak2_val {
+            peak2_val = env[b];
+            peak2_bin = b;
+        }
+    }
+
+    // Require a real second transient (at least 8% of press peak amplitude)
+    if peak2_val < peak1_val * 0.08 {
+        return None;
+    }
+
+    // 3. Find the quietest valley between press decay (+20 ms) and peak2
+    let valley_start = peak1_bin + ((0.020 * sr) as usize / win).max(4);
+    if valley_start >= peak2_bin {
+        return None;
+    }
+    let mut valley_bin = valley_start;
+    let mut valley_val = f32::MAX;
+    for b in valley_start..peak2_bin {
+        if env[b] < valley_val {
+            valley_val = env[b];
+            valley_bin = b;
+        }
+    }
+
+    // Require a clear energy dip (valley <= 45% of peak2) so we never split sustained resonance
+    if valley_val > peak2_val * 0.45 {
+        return None;
+    }
+
+    let split_frame = valley_bin * win + win / 2;
+    if split_frame < (sr * 0.025) as usize || split_frame + (sr * 0.015) as usize >= n {
+        return None;
+    }
+    Some(split_frame)
 }
 
 /// Synthesizes an organic mechanical keyswitch thock (low-end housing resonance + mid stem bottom-out + filtered click transient).

@@ -91,6 +91,7 @@ bool thockstar_load_keyboard_pack(
     ThockstarEngine* engine,
     const char* pack_dir_utf8,
     bool trim_silence,
+    bool auto_split_release,
     ThockstarPackInfo* out_info
 );
 

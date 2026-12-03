@@ -88,10 +88,10 @@ final class ThockstarBridge: @unchecked Sendable {
         thockstar_trigger_mouse(rawHandle, button, isDown)
     }
 
-    func loadKeyboardPack(directory: URL, trimSilence: Bool = true) -> ThockstarPackInfo? {
+    func loadKeyboardPack(directory: URL, trimSilence: Bool = true, autoSplitRelease: Bool = true) -> ThockstarPackInfo? {
         var info = ThockstarPackInfo()
         let ok = directory.path.withCString { cstr in
-            thockstar_load_keyboard_pack(rawHandle, cstr, trimSilence, &info)
+            thockstar_load_keyboard_pack(rawHandle, cstr, trimSilence, autoSplitRelease, &info)
         }
         return ok ? info : nil
     }
