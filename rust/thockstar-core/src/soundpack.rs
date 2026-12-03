@@ -142,11 +142,48 @@ impl SampleBank {
             Self::load_v1(dir, &root, target_sample_rate, trim_silence, is_mouse)?
         };
 
-        if !is_mouse && auto_split_release && !bank.has_release_sounds {
-            bank.auto_split_combined_slices(target_sample_rate);
+        if !is_mouse {
+            // Scrub bogus `up_idx` entries that merely point to another key's full `down` slice
+            // (e.g. Numpad keys in community packs reusing key-down slices as timing[1]).
+            bank.scrub_duplicate_down_releases();
+
+            if auto_split_release && !bank.has_release_sounds {
+                bank.auto_split_combined_slices(target_sample_rate);
+            }
         }
 
         Ok(bank)
+    }
+
+    /// Removes bogus `up_idx` mappings where `timing[1]` just points to an existing `down` slice
+    /// (common in broken Numpad definitions), or where fewer than 25% of letter keys have releases.
+    fn scrub_duplicate_down_releases(&mut self) {
+        // 1. Strip any `up_idx` that is identical to a slice in `all_down_pool`
+        for slot in &mut self.key_slots {
+            if slot.up_idx != u16::MAX && self.all_down_pool.contains(&slot.up_idx) {
+                slot.up_idx = u16::MAX;
+            }
+        }
+        self.all_up_pool.retain(|idx| !self.all_down_pool.contains(idx));
+        self.alpha_up_pool.retain(|idx| !self.all_down_pool.contains(idx));
+
+        // 2. Check if actual letter keys (A..Z) have genuine release slices
+        const ALPHA_CODES: [usize; 10] = [0x00, 0x01, 0x02, 0x03, 0x0C, 0x0D, 0x0E, 0x0F, 0x1F, 0x23];
+        let alpha_with_up = ALPHA_CODES
+            .iter()
+            .filter(|&&c| self.key_slots[c].up_idx != u16::MAX)
+            .count();
+
+        if alpha_with_up < 3 {
+            // Pack does not have genuine per-letter release sounds; clear stray non-letter ups
+            // so `auto_split_combined_slices` can run cleanly (and never double-trigger on keyUp!).
+            for slot in &mut self.key_slots {
+                slot.up_idx = u16::MAX;
+            }
+            self.all_up_pool.clear();
+            self.alpha_up_pool.clear();
+        }
+        self.compute_stats();
     }
 
     /// Detects combined press+release recordings (common in single-slice Mechvibes packs)
