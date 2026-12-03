@@ -27,9 +27,26 @@ final class StudioWindowController: NSObject, NSWindowDelegate {
         let rootView = StudioWindowView()
             .environmentObject(appState)
         let hosting = NSHostingController(rootView: rootView)
+        hosting.sizingOptions = []
+
+        let winSize = NSSize(width: 820, height: 655)
+        let mouseLoc = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLoc) }) ?? NSScreen.main ?? NSScreen.screens.first
+
+        let initialRect: NSRect
+        if let vf = screen?.visibleFrame {
+            initialRect = NSRect(
+                x: round(vf.midX - winSize.width * 0.5),
+                y: round(vf.midY - winSize.height * 0.5),
+                width: winSize.width,
+                height: winSize.height
+            )
+        } else {
+            initialRect = NSRect(origin: .zero, size: winSize)
+        }
 
         let win = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 820, height: 655),
+            contentRect: initialRect,
             styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -38,25 +55,30 @@ final class StudioWindowController: NSObject, NSWindowDelegate {
         win.titlebarAppearsTransparent = true
         win.titleVisibility = .hidden
         win.isReleasedWhenClosed = false
+        win.isRestorable = false
         win.backgroundColor = NSColor(red: 0.08, green: 0.085, blue: 0.105, alpha: 1.0)
         win.contentViewController = hosting
         win.delegate = self
 
-        // Center geometrically on the active screen (where the cursor / menu bar click happened)
-        let mouseLoc = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLoc) }) ?? NSScreen.main
-        if let vf = screen?.visibleFrame {
-            let x = vf.midX - win.frame.width * 0.5
-            let y = vf.midY - win.frame.height * 0.5
-            win.setFrameOrigin(NSPoint(x: round(x), y: round(y)))
-        } else {
-            win.center()
-        }
-
         self.window = win
         NSApp.setActivationPolicy(.regular)
+        win.setFrame(initialRect, display: true)
         win.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+
+        // Re-assert exact screen center after AppKit's activation-policy transition completes
+        DispatchQueue.main.async {
+            let targetScreen = NSScreen.screens.first(where: { $0.frame.contains(mouseLoc) }) ?? NSScreen.main
+            if let vf = targetScreen?.visibleFrame {
+                let centered = NSRect(
+                    x: round(vf.midX - win.frame.width * 0.5),
+                    y: round(vf.midY - win.frame.height * 0.5),
+                    width: win.frame.width,
+                    height: win.frame.height
+                )
+                win.setFrame(centered, display: true)
+            }
+        }
     }
 
     func windowWillClose(_ notification: Notification) {
