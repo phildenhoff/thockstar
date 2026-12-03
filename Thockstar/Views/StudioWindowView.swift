@@ -167,7 +167,7 @@ struct StudioWindowView: View {
                     .fixedSize()
             }
 
-            // Center: Fixed-size single-line segmented tab switcher
+            // Center: Fixed-size single-line segmented tab switcher (full pill clickable!)
             HStack(spacing: 4) {
                 ForEach(StudioTab.allCases) { tab in
                     Button {
@@ -184,10 +184,11 @@ struct StudioWindowView: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(
-                            selectedTab == tab ? Color.white.opacity(0.13) : Color.clear,
+                            selectedTab == tab ? Color.white.opacity(0.14) : Color.clear,
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                         )
-                        .foregroundStyle(selectedTab == tab ? .white : .white.opacity(0.58))
+                        .foregroundStyle(selectedTab == tab ? Color.white : Color.white.opacity(0.72))
+                        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }

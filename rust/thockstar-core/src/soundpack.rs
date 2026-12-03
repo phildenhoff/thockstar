@@ -168,9 +168,30 @@ impl SampleBank {
             if let Some(split_frame) = detect_release_split_frame(l, r, sr) {
                 let down_l = l[..split_frame].to_vec();
                 let down_r = r[..split_frame].to_vec();
-                let (up_l, up_r) = extract_and_trim(&l[split_frame..], &r[split_frame..], sr, true);
+                let (mut up_l, mut up_r) = extract_and_trim(&l[split_frame..], &r[split_frame..], sr, true);
 
                 if up_l.len() >= 32 {
+                    // Ensure auto-split key-up sounds like a subtle, realistic top-out return
+                    // (capped at ~38% of down peak) rather than a double-tap!
+                    let down_peak = down_l
+                        .iter()
+                        .chain(down_r.iter())
+                        .fold(0.0f32, |m, &x| m.max(x.abs()));
+                    let up_peak = up_l
+                        .iter()
+                        .chain(up_r.iter())
+                        .fold(0.0f32, |m, &x| m.max(x.abs()));
+                    let max_up_peak = down_peak * 0.38;
+                    if up_peak > max_up_peak && up_peak > 1e-5 {
+                        let scale = max_up_peak / up_peak;
+                        for s in &mut up_l {
+                            *s *= scale;
+                        }
+                        for s in &mut up_r {
+                            *s *= scale;
+                        }
+                    }
+
                     self.slices[i] = SampleSlice::from_planar(down_l, down_r);
                     let up_idx = self.slices.len() as u16;
                     self.slices.push(SampleSlice::from_planar(up_l, up_r));

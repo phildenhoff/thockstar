@@ -7,7 +7,7 @@ enum SoundpackKind: String, Codable, CaseIterable {
 
 enum SoundpackSource: String, Codable {
     case builtin = "Built-in"
-    case thockstar = "Thockstar"
+    case thockstar = "Imported"
     case mechvibesUser = "Mechvibes"
     case mechvibesApp = "Mechvibes Built-in"
 }

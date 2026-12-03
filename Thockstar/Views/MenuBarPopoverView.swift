@@ -40,11 +40,10 @@ struct MenuBarPopoverView: View {
                     } label: {
                         Text("Grant Permission in System Settings")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(TactileTheme.coral)
+                    .tint(.accentColor)
                     .controlSize(.small)
                 }
                 .padding(9)
@@ -161,11 +160,10 @@ struct MenuBarPopoverView: View {
                 Button {
                     appState.openStudioWindow()
                 } label: {
-                    Label("Open Studio", systemImage: "slider.horizontal.3")
-                        .font(.caption.weight(.semibold))
+                    Label("Studio Settings…", systemImage: "gearshape")
+                        .font(.caption.weight(.medium))
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(TactileTheme.coral)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
 
                 Spacer()
