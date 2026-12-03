@@ -1,7 +1,7 @@
 # Thockstar Performance Benchmarks
 
 - **Date:** 2026-12-02
-- **Commit:** `v0.1.0` (initial public release)
+- **Commit:** [`b15843f`](https://github.com/phildenhoff/thockstar/commit/b15843f) (`v0.1.0`)
 - **Hardware:** Apple M2 Max (64 GB unified memory, `arm64`)
 - **OS:** macOS 27.2.1 (Build `26B131`)
 - **Build:** Release (`opt-level = 3`, `lto = "fat"`, `codegen-units = 1`, `RUSTFLAGS="-C target-cpu=native"`)
