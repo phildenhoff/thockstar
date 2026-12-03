@@ -41,7 +41,17 @@ final class StudioWindowController: NSObject, NSWindowDelegate {
         win.backgroundColor = NSColor(red: 0.08, green: 0.085, blue: 0.105, alpha: 1.0)
         win.contentViewController = hosting
         win.delegate = self
-        win.center()
+
+        // Center geometrically on the active screen (where the cursor / menu bar click happened)
+        let mouseLoc = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLoc) }) ?? NSScreen.main
+        if let vf = screen?.visibleFrame {
+            let x = vf.midX - win.frame.width * 0.5
+            let y = vf.midY - win.frame.height * 0.5
+            win.setFrameOrigin(NSPoint(x: round(x), y: round(y)))
+        } else {
+            win.center()
+        }
 
         self.window = win
         NSApp.setActivationPolicy(.regular)
