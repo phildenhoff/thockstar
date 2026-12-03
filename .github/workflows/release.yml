@@ -85,13 +85,13 @@ jobs:
           printf "%s\n" "$VERSION" > VERSION
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" Thockstar/Resources/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" Thockstar/Resources/Info.plist
-          python3 -c '
-          import pathlib, re, os
+          python3 - << 'PYEOF'
+          import os, pathlib, re
+          v = os.environ["VERSION"]
           p = pathlib.Path("rust/thockstar-core/Cargo.toml")
-          txt = p.read_text()
-          txt = re.sub(r"(?m)^version\s*=\s*\"[^\"]+\"", f"version = \"{os.environ[\"VERSION\"]}\"", txt, count=1)
+          txt = re.sub(r'(?m)^version\s*=\s*"[^"]+"', f'version = "{v}"', p.read_text(), count=1)
           p.write_text(txt)
-          '
+          PYEOF
 
       - name: Run Rust unit tests
         run: cargo test --release --manifest-path rust/thockstar-core/Cargo.toml
