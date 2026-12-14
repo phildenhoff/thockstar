@@ -291,17 +291,18 @@ pub fn key_acoustic_profile(code: u16, has_dedicated_sample: bool) -> (f32, f32)
         KeyCategory::AlphaNum => {
             // 2. Plate center-to-edge stiffness gradient
             // Center keys (|x| < 0.35) sit over the flexing middle of the plate -> slightly deeper/warmer
-            // Perimeter keys (|x| > 0.65) sit near rigid case walls/standoffs -> subtly tighter/higher
+            // Perimeter keys (|x| > 0.65) sit near rigid case walls/standoffs -> tighter/higher
             let edge = key_spatial_x(code).abs(); // 0.0 (center) .. 0.92 (edge)
-            let plate_pitch = (edge - 0.35) * 0.045; // -1.6% center .. +2.6% outer edge
-            let plate_gain = (0.4 - edge) * 0.05;    // center slightly fuller
+            let plate_pitch = (edge - 0.38) * 0.068; // -2.6% center .. +3.7% outer edge
+            let plate_gain = (0.4 - edge) * 0.06;    // center slightly fuller
             (plate_pitch, plate_gain)
         }
     };
 
-    // 3. Deterministic per-key micro-fingerprint (±1.4% repeatable signature per physical switch)
+    // 3. Deterministic per-key switch fingerprint (±3.8% repeatable signature so A, S, D, F, G
+    //    each sound consistently like themselves, yet audibly distinct from neighboring keys!)
     let h = ((code as u32).wrapping_mul(2654435761) >> 24) as f32 / 255.0; // [0.0, 1.0]
-    let fingerprint_pitch = (h * 2.0 - 1.0) * 0.014;
+    let fingerprint_pitch = (h * 2.0 - 1.0) * 0.038;
 
     (macro_pitch + fingerprint_pitch, macro_gain)
 }

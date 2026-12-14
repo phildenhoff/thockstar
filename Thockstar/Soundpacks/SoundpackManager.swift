@@ -44,35 +44,12 @@ final class SoundpackManager {
         }
     }
 
-    /// Discovers built-in, Thockstar-imported, and existing Mechvibes soundpacks automatically!
+    /// Discovers bundled MIT soundpacks, Thockstar-imported packs, and any existing Mechvibes user packs.
     func discoverAll() -> (keyboard: [SoundpackDescriptor], mouse: [SoundpackDescriptor]) {
         ensureDirectories()
 
-        var kbPacks: [SoundpackDescriptor] = [
-            SoundpackDescriptor(
-                id: "builtin-thockstar-tactile",
-                name: "Studio Tactile (Built-in)",
-                author: "Thockstar",
-                description: "8× multi-sampled resonant tactile switches with distinct Space, Enter & Backspace plus soft key-up.",
-                kind: .keyboard,
-                source: .builtin,
-                directoryPath: nil,
-                tags: ["multi-sample", "thock", "studio"]
-            )
-        ]
-
-        var mousePacks: [SoundpackDescriptor] = [
-            SoundpackDescriptor(
-                id: "builtin-thockstar-microswitch",
-                name: "Studio Microswitch (Built-in)",
-                author: "Thockstar",
-                description: "4× multi-sampled crisp microswitch press and release clicks.",
-                kind: .mouse,
-                source: .builtin,
-                directoryPath: nil,
-                tags: ["multi-sample", "crisp", "studio"]
-            )
-        ]
+        var kbPacks: [SoundpackDescriptor] = []
+        var mousePacks: [SoundpackDescriptor] = []
 
         let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         var searchRoots: [(URL, SoundpackSource)] = [
@@ -84,7 +61,7 @@ final class SoundpackManager {
         searchRoots.append((appSupport.appendingPathComponent("mechvibes/soundpacks", isDirectory: true), .mechvibesUser))
         searchRoots.append((URL(fileURLWithPath: "/Applications/Mechvibes.app/Contents/Resources/soundpacks"), .mechvibesApp))
 
-        var seenIds = Set<String>(kbPacks.map(\.id) + mousePacks.map(\.id))
+        var seenIds = Set<String>()
 
         for (root, source) in searchRoots {
             for kind in SoundpackKind.allCases {

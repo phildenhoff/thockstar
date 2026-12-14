@@ -753,6 +753,7 @@ private struct InteractiveHardwareDeckView: View {
                             externalPressed: liveInput.pressedKeys.contains(code),
                             onPress: onKeyPress, onRelease: onKeyRelease
                         )
+                        .equatable()
                     }
                     TactileKeycapView(
                         label: "⌫", cgKeyCode: 0x33, width: 64, height: kH,
@@ -760,6 +761,7 @@ private struct InteractiveHardwareDeckView: View {
                         externalPressed: liveInput.pressedKeys.contains(0x33),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                 }
 
                 HStack(spacing: gap) {
@@ -773,6 +775,7 @@ private struct InteractiveHardwareDeckView: View {
                             externalPressed: liveInput.pressedKeys.contains(code),
                             onPress: onKeyPress, onRelease: onKeyRelease
                         )
+                        .equatable()
                     }
                     TactileKeycapView(
                         label: "RETURN", cgKeyCode: 0x24, width: 64, height: kH,
@@ -780,6 +783,7 @@ private struct InteractiveHardwareDeckView: View {
                         externalPressed: liveInput.pressedKeys.contains(0x24),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                 }
 
                 HStack(spacing: gap) {
@@ -789,6 +793,7 @@ private struct InteractiveHardwareDeckView: View {
                         externalPressed: liveInput.pressedKeys.contains(0x38),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                     let row3: [(String, UInt16)] = [
                         ("Z", 0x06), ("X", 0x07), ("C", 0x08), ("V", 0x09), ("B", 0x0B),
                         ("N", 0x2D), ("M", 0x2E), (",", 0x2B), (".", 0x2F), ("/", 0x2C)
@@ -799,6 +804,7 @@ private struct InteractiveHardwareDeckView: View {
                             externalPressed: liveInput.pressedKeys.contains(code),
                             onPress: onKeyPress, onRelease: onKeyRelease
                         )
+                        .equatable()
                     }
                     TactileKeycapView(
                         label: "↑", cgKeyCode: 0x7E, width: 46, height: kH,
@@ -806,6 +812,7 @@ private struct InteractiveHardwareDeckView: View {
                         externalPressed: liveInput.pressedKeys.contains(0x7E),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                 }
 
                 HStack(spacing: gap) {
@@ -815,42 +822,49 @@ private struct InteractiveHardwareDeckView: View {
                         externalPressed: liveInput.pressedKeys.contains(0x3B),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                     TactileKeycapView(
                         label: "⌥", cgKeyCode: 0x3A, width: 44, height: kH,
                         faceColor: TactileTheme.keyModFace, edgeColor: TactileTheme.keyModEdge,
                         externalPressed: liveInput.pressedKeys.contains(0x3A),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                     TactileKeycapView(
                         label: "⌘", cgKeyCode: 0x37, width: 52, height: kH,
                         faceColor: TactileTheme.keyModFace, edgeColor: TactileTheme.keyModEdge,
                         externalPressed: liveInput.pressedKeys.contains(0x37),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                     TactileKeycapView(
                         label: "SPACE", cgKeyCode: 0x31, width: 220, height: kH,
                         faceColor: TactileTheme.keyFace, edgeColor: TactileTheme.keyEdge,
                         externalPressed: liveInput.pressedKeys.contains(0x31),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                     TactileKeycapView(
                         label: "←", cgKeyCode: 0x7B, width: 42, height: kH,
                         faceColor: TactileTheme.keyModFace, edgeColor: TactileTheme.keyModEdge,
                         externalPressed: liveInput.pressedKeys.contains(0x7B),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                     TactileKeycapView(
                         label: "↓", cgKeyCode: 0x7D, width: 42, height: kH,
                         faceColor: TactileTheme.keyModFace, edgeColor: TactileTheme.keyModEdge,
                         externalPressed: liveInput.pressedKeys.contains(0x7D),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                     TactileKeycapView(
                         label: "→", cgKeyCode: 0x7C, width: 42, height: kH,
                         faceColor: TactileTheme.keyModFace, edgeColor: TactileTheme.keyModEdge,
                         externalPressed: liveInput.pressedKeys.contains(0x7C),
                         onPress: onKeyPress, onRelease: onKeyRelease
                     )
+                    .equatable()
                 }
             }
 

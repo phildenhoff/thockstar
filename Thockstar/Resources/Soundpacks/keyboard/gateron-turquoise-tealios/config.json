@@ -1,0 +1,417 @@
+{
+  "id": "bundled-gateron-turquoise-tealios",
+  "name": "Gateron Turquoise Tealios",
+  "author": "Thomas Lai (kbsim \u00b7 MIT)",
+  "description": "Gateron Turquoise Tealios multi-sampled press & release switch recordings.",
+  "config_version": "2",
+  "definition_method": "multi",
+  "tags": [
+    "multi-sample",
+    "press+release",
+    "mit"
+  ],
+  "definitions": {
+    "KeyA": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "KeyB": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "KeyC": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "KeyD": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "KeyE": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "KeyF": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "KeyG": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "KeyH": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "KeyI": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "KeyJ": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "KeyK": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "KeyL": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "KeyM": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "KeyN": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "KeyO": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "KeyP": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "KeyQ": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "KeyR": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "KeyS": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "KeyT": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "KeyU": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "KeyV": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "KeyW": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "KeyX": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "KeyY": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "KeyZ": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "Digit0": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "Digit1": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "Digit2": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "Digit3": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "Digit4": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "Digit5": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "Digit6": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "Digit7": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "Digit8": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "Digit9": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "Minus": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "Equal": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "BracketLeft": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "BracketRight": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "Backslash": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "Semicolon": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "Quote": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "Comma": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "Period": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "Slash": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "Backquote": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "Tab": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "CapsLock": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "ShiftLeft": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "ShiftRight": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "ControlLeft": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "ControlRight": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "AltLeft": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "AltRight": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "MetaLeft": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "MetaRight": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "Escape": {
+      "files": [
+        "3.wav",
+        "101.wav"
+      ]
+    },
+    "ArrowUp": {
+      "files": [
+        "4.wav",
+        "101.wav"
+      ]
+    },
+    "ArrowDown": {
+      "files": [
+        "5.wav",
+        "101.wav"
+      ]
+    },
+    "ArrowLeft": {
+      "files": [
+        "1.wav",
+        "101.wav"
+      ]
+    },
+    "ArrowRight": {
+      "files": [
+        "2.wav",
+        "101.wav"
+      ]
+    },
+    "Space": {
+      "files": [
+        "201.wav",
+        "251.wav"
+      ]
+    },
+    "Enter": {
+      "files": [
+        "301.wav",
+        "351.wav"
+      ]
+    },
+    "NumpadEnter": {
+      "files": [
+        "301.wav",
+        "351.wav"
+      ]
+    },
+    "Backspace": {
+      "files": [
+        "401.wav",
+        "451.wav"
+      ]
+    },
+    "Delete": {
+      "files": [
+        "401.wav",
+        "451.wav"
+      ]
+    }
+  }
+}

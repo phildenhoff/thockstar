@@ -664,11 +664,20 @@ impl ThockstarEngine {
                                 state.last_key_slice,
                             )
                         }
-                        _ => AudioThreadState::pick_from_pool_rng(
-                            &mut state.rng_state,
-                            &bank.alpha_down_pool,
-                            state.last_key_slice,
-                        ),
+                        _ => {
+                            // Consistent per-key base sample from the typing pool so A always feels
+                            // like A while differing consistently from S, D, F, G!
+                            if !bank.alpha_down_pool.is_empty() {
+                                let key_hash = (code as usize).wrapping_mul(2654435761) >> 16;
+                                bank.alpha_down_pool[key_hash % bank.alpha_down_pool.len()]
+                            } else {
+                                AudioThreadState::pick_from_pool_rng(
+                                    &mut state.rng_state,
+                                    &bank.all_down_pool,
+                                    state.last_key_slice,
+                                )
+                            }
+                        }
                     },
                     RandomMode::Exact => {
                         if slot.down_idx != u16::MAX {

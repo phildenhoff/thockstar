@@ -107,7 +107,8 @@ struct TactilePushButton: View {
 }
 
 /// Sculpted 3D mechanical keycap that responds to BOTH real hardware typing AND mouse clicks!
-struct TactileKeycapView: View {
+/// Lightweight solid-fill + Equatable rendering keeps Studio cool (<2% CPU) even during fast typing.
+struct TactileKeycapView: View, Equatable {
     let label: String
     let cgKeyCode: UInt16
     var width: CGFloat = 42
@@ -120,6 +121,14 @@ struct TactileKeycapView: View {
 
     @State private var localPressed = false
 
+    static func == (lhs: TactileKeycapView, rhs: TactileKeycapView) -> Bool {
+        lhs.label == rhs.label &&
+        lhs.cgKeyCode == rhs.cgKeyCode &&
+        lhs.width == rhs.width &&
+        lhs.height == rhs.height &&
+        lhs.externalPressed == rhs.externalPressed
+    }
+
     private var isDown: Bool { externalPressed || localPressed }
 
     var body: some View {
@@ -127,53 +136,20 @@ struct TactileKeycapView: View {
         let lift: CGFloat = isDown ? 1.0 : depth
 
         ZStack(alignment: .bottom) {
-            // Housing socket shadow
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.black.opacity(0.5))
-                .frame(width: width, height: height)
-                .offset(y: 1.5)
-
             // Keycap skirt
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(edgeColor)
                 .frame(width: width, height: height)
 
-            // Sculpted PBT top face
+            // Sculpted PBT top face (fast flat GPU layers—no per-frame gradient rebuilds!)
             ZStack {
                 RoundedRectangle(cornerRadius: 7.5, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                isDown ? faceColor.opacity(0.92) : faceColor.opacity(1.0),
-                                faceColor.opacity(0.84)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-
-                // Subtle dish concavity highlight
-                RoundedRectangle(cornerRadius: 5.5, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.black.opacity(0.14), Color.white.opacity(0.06)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .padding(4)
+                    .fill(isDown ? faceColor.opacity(0.88) : faceColor)
 
                 RoundedRectangle(cornerRadius: 7.5, style: .continuous)
                     .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                isDown ? TactileTheme.mint.opacity(0.75) : Color.white.opacity(0.22),
-                                Color.white.opacity(0.03)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: isDown ? 1.4 : 1.0
+                        isDown ? TactileTheme.mint.opacity(0.85) : Color.white.opacity(0.14),
+                        lineWidth: isDown ? 1.5 : 1.0
                     )
 
                 Text(label)
@@ -184,7 +160,7 @@ struct TactileKeycapView: View {
             .offset(y: -lift)
         }
         .frame(width: width, height: height + depth, alignment: .bottom)
-        .animation(.spring(response: 0.11, dampingFraction: 0.62), value: isDown)
+        .animation(.easeOut(duration: 0.055), value: isDown)
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { _ in

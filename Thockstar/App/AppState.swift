@@ -150,8 +150,8 @@ final class AppState: ObservableObject {
     // Soundpacks
     @Published var keyboardPacks: [SoundpackDescriptor] = []
     @Published var mousePacks: [SoundpackDescriptor] = []
-    @Published var selectedKeyboardPackID: String = "builtin-thockstar-tactile"
-    @Published var selectedMousePackID: String = "builtin-thockstar-microswitch"
+    @Published var selectedKeyboardPackID: String = "bundled-everglide-oreo"
+    @Published var selectedMousePackID: String = "jc-rival-3"
     @Published var activeKeyboardPackInfo = ThockstarPackInfo()
     @Published var activeMousePackInfo = ThockstarPackInfo()
     @Published var importStatusMessage: String?
@@ -255,6 +255,8 @@ final class AppState: ObservableObject {
             selectedKeyboardPackID = savedKb
         } else if let firstUser = keyboardPacks.first(where: { $0.source == .mechvibesUser || $0.source == .thockstar }) {
             selectedKeyboardPackID = firstUser.id
+        } else if let firstBundled = keyboardPacks.first {
+            selectedKeyboardPackID = firstBundled.id
         }
 
         if let savedMouse = ud.string(forKey: "thockstar.selectedMousePack"),
@@ -262,6 +264,8 @@ final class AppState: ObservableObject {
             selectedMousePackID = savedMouse
         } else if let firstUser = mousePacks.first(where: { $0.source == .mechvibesUser || $0.source == .thockstar }) {
             selectedMousePackID = firstUser.id
+        } else if let firstBundled = mousePacks.first {
+            selectedMousePackID = firstBundled.id
         }
 
         audioEngine.start(preferredBufferFrames: preferredBufferFrames, autoSleep: initAutoSleep, sleepDelaySec: 1.5)

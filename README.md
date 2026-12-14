@@ -21,7 +21,7 @@ Grab the latest signed & notarized Apple Silicon (`arm64`) `.dmg` from [**GitHub
 ## Why Thockstar?
 
 - **Organic, Non-Repetitive Acoustics:** Multi-sample anti-repeat randomization (`Smart`, `Full Random`, or `Per-Key`), subtle micro-pitch & velocity humanization, key-column stereo panning, and **Board Acoustics** modeling that gives Spacebar, Enter, Backspace, edge modifiers (`Tab`/`Caps`/`Shift`/`Ctrl`/`Opt`/`Cmd`), and individual letter keys their own repeatable physical resonance—even on 1–3 sample packs.
-- **Keyboard & Mouse Clicks:** Plays both press and release sounds for your keyboard and mouse. Ships with a built-in multi-sampled tactile keyboard bank plus 5 MIT-licensed multi-sampled mouse/switch packs from [Josh W. Comeau's `button-sounds`](https://buttons.joshwcomeau.com) (MX Master 3, SteelSeries Rival 3, ASUS Mouse, PS5 Snappy Switch, Camera Latch).
+- **Keyboard & Mouse Clicks:** Plays both press and release sounds for your keyboard and mouse. Ships out of the box with **11 curated MIT-licensed mechanical keyboard switches** (Everglide Oreo, Crystal Purple, Gateron Ink Black/Red, Turquoise Tealios, NovelKeys Cream, Kailh Box Navy, Alps SKCM Blue, Cherry MX Brown/Blue PBT) plus **5 multi-sampled mouse/switch packs** from [Josh W. Comeau's `button-sounds`](https://buttons.joshwcomeau.com).
 - **Drop-In Mechvibes Compatibility:** Auto-discovers installed Mechvibes soundpacks, supports drag-and-drop `.zip` / folder import, and lets you paste any `mechvibes.com/sound-packs/...` URL directly into **Import URL…**. Supports V1 & V2 packs across `.wav`, `.ogg`, `.mp3`, `.flac`, and `.m4a`, with automatic leading/trailing silence trimming for instant transient attack.
 - **Latency-Free & Virtually Zero CPU:** Runs at **`0.0%` idle CPU** (auto-sleeps CoreAudio HAL after `1.5s` of silence), **`32 MB` physical memory**, and **`143 ns`** for 8-voice stereo mixing on Apple M2 Max. See full measurements in [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md).
 - **Tactile Studio Playground:** Audition packs on an interactive 4-row 65% sculpted 3D keyboard & mouse deck, tune acoustics in real time, and run the built-in Scalar vs. Auto-Vec vs. NEON vs. AArch64 Inline ASM benchmark right inside the app.
@@ -62,6 +62,6 @@ RUSTFLAGS="-C target-cpu=native" cargo run --release --example bench --manifest-
 
 </details>
 
-## License
+## Credits & License
 
-MIT — see [LICENSE](LICENSE). Bundled mouse & switch audio samples are from [`joshwcomeau/button-sounds`](https://github.com/joshwcomeau/button-sounds) (MIT).
+MIT — see [LICENSE](LICENSE). Bundled soundpacks are MIT-licensed recordings from [`hainguyents13/mechvibes`](https://github.com/hainguyents13/mechvibes) (Hải Nguyễn), [`tplai/kbsim`](https://github.com/tplai/kbsim) (Thomas Lai), and [`joshwcomeau/button-sounds`](https://github.com/joshwcomeau/button-sounds) (Josh W. Comeau) — see [NOTICE.md](NOTICE.md) for full credits and licenses.
